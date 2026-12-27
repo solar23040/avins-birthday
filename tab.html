@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="avinTabApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avin's Birthday — /tab Live Data Dashboard</title>
+  <meta name="description" content="Live read-only view of Avin's birthday gift wishes (avin:birthday:gifts), dinner poll results, and hype stats." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- AngularJS 1.8.3 -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+
+  <!-- Shared Theme Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body ng-controller="TabCtrl as vm" ng-cloak class="relative text-slate-100 antialiased selection:bg-purple-500/40 selection:text-white">
+
+  <!-- Background Atmosphere -->
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="dot-grid"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 glass-nav">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2.5 group">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-sm shadow-lg shadow-purple-500/30 group-hover:rotate-12 transition-transform duration-300">
+            17
+          </span>
+          <span class="font-bold tracking-tight text-white text-sm sm:text-base">
+            Avin<span class="text-cyan-400">.lvl17</span>
+          </span>
+        </a>
+        <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono text-xs">/tab</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          ng-click="vm.refreshAll()"
+          ng-disabled="vm.loading"
+          class="btn-shimmer px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 text-xs font-semibold text-cyan-300 transition-all disabled:opacity-60">
+          {{ vm.loading ? 'Refreshing...' : '↻ Refresh' }}
+        </button>
+        <a
+          href="/"
+          class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-xs font-semibold text-slate-200 transition-all">
+          &larr; Site
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+    <!-- Title Banner -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300 mb-3">
+          <span class="w-2 h-2 rounded-full" ng-class="vm.giftsBackend === 'redis' ? 'bg-emerald-400 animate-pulse' : 'bg-yellow-400'"></span>
+          Backend: <span class="font-semibold text-white">{{vm.giftsBackend}}</span>
+          &bull; Read-only view
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+          Live <span class="accent-gradient-text">Gifts &amp; Poll</span> Tab
+        </h1>
+        <p class="text-sm text-slate-400 mt-2">
+          Showing live Redis key <code class="px-1.5 py-0.5 rounded bg-white/10 text-cyan-300">avin:birthday:gifts</code> alongside read-only poll &amp; hype stats.
+        </p>
+      </div>
+      <div class="text-xs text-slate-500">
+        Last updated: <span class="text-slate-300">{{vm.lastUpdated | date:'mediumTime'}}</span>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div class="glass-card rounded-3xl p-6">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Gift Wishes</div>
+        <div class="text-4xl font-bold text-white">{{vm.gifts.length}}</div>
+        <div class="text-xs font-mono text-cyan-300 mt-2">avin:birthday:gifts &bull; {{vm.giftsCache}}</div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Dinner Poll Votes (Read-only)</div>
+        <div class="text-4xl font-bold text-white">{{vm.pollTotal}}</div>
+        <div class="text-xs font-mono text-amber-300 mt-2">avin:birthday:poll &bull; {{vm.pollCache}}</div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Birthday Hype</div>
+        <div class="text-4xl font-bold text-white">{{vm.stats.hypeCount}}</div>
+        <div class="text-xs font-mono text-purple-300 mt-2">avin:birthday:stats</div>
+      </div>
+    </div>
+
+    <!-- Gift Wishes List (avin:birthday:gifts) -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+            <span>🎁</span>
+            <span>Gift Wishes</span>
+          </h2>
+          <p class="text-xs font-mono text-slate-400 mt-1">Key: avin:birthday:gifts &bull; Cache: {{vm.giftsCache}}</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="/api/gifts"
+            target="_blank"
+            rel="noopener"
+            class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 text-xs font-semibold text-cyan-300 transition-all">
+            Open /api/gifts ↗
+          </a>
+          <button
+            type="button"
+            ng-click="vm.showRaw = !vm.showRaw"
+            class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-xs font-semibold text-slate-200 transition-all">
+            {{ vm.showRaw ? 'Card View' : '{ } Raw JSON' }}
+          </button>
+        </div>
+      </div>
+
+      <div ng-if="vm.loading" class="py-12 text-center text-slate-400 text-sm">
+        Loading wishes from {{vm.giftsBackend}}...
+      </div>
+
+      <div ng-if="!vm.loading && vm.gifts.length === 0" class="py-12 text-center text-slate-400 text-sm">
+        No gift wishes saved yet.
+      </div>
+
+      <!-- Cards View -->
+      <div ng-if="!vm.loading && !vm.showRaw && vm.gifts.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div
+          ng-repeat="gift in vm.gifts track by gift.id"
+          class="rounded-2xl bg-slate-900/70 border border-white/10 p-5 flex flex-col justify-between gap-3 hover:border-purple-400/40 transition-colors">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="font-bold text-white text-base">{{gift.item}}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-300 text-[11px] font-medium">
+                {{gift.category}}
+              </span>
+            </div>
+            <p ng-if="gift.note" class="text-sm text-slate-300 leading-relaxed">{{gift.note}}</p>
+            <p ng-if="!gift.note" class="text-xs text-slate-500 italic">No extra note</p>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-white/5">
+            <span>Source: {{gift.source || 'user'}}</span>
+            <span>{{gift.createdAt | date:'MMM d, y • h:mm a'}}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raw JSON View -->
+      <div ng-if="!vm.loading && vm.showRaw" class="relative">
+        <button
+          type="button"
+          ng-click="vm.copyJson()"
+          class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-all">
+          {{ vm.copied ? '✓ Copied!' : 'Copy JSON' }}
+        </button>
+        <pre class="rounded-2xl bg-slate-950/90 border border-white/10 p-5 text-xs font-mono text-emerald-300 overflow-x-auto max-h-[500px]">{{vm.rawJson}}</pre>
+      </div>
+    </section>
+
+    <!-- Read-Only Dinner Poll Summary -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+            <span>🍽️</span>
+            <span>Dinner Poll Results</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Read-only snapshot of <code class="text-amber-300 font-mono">avin:birthday:poll</code> (unchanged)</p>
+        </div>
+        <a
+          href="/api/poll"
+          target="_blank"
+          rel="noopener"
+          class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-amber-400/50 text-xs font-semibold text-amber-300 transition-all">
+          Open /api/poll ↗
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div ng-repeat="opt in vm.pollOptions" class="rounded-2xl bg-slate-900/70 border border-white/10 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">{{opt.icon}}</span>
+              <span class="font-bold text-white text-lg">{{opt.name}}</span>
+            </div>
+            <span class="font-bold text-cyan-300 text-sm">{{vm.pollPercent(opt.id)}}%</span>
+          </div>
+          <div class="h-3 rounded-full bg-slate-800 border border-white/5 overflow-hidden mb-2">
+            <div
+              class="h-full rounded-full bg-gradient-to-r transition-all duration-700"
+              ng-class="opt.barColor"
+              ng-style="{ width: vm.pollPercent(opt.id) + '%' }">
+            </div>
+          </div>
+          <div class="text-xs text-slate-400">
+            {{vm.pollVotes[opt.id] || 0}} vote{{(vm.pollVotes[opt.id] || 0) === 1 ? '' : 's'}}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      angular.module('avinTabApp', [])
+        .controller('TabCtrl', ['$http', '$timeout', function ($http, $timeout) {
+          var vm = this;
+          vm.loading = true;
+          vm.showRaw = false;
+          vm.copied = false;
+          vm.lastUpdated = new Date();
+
+          vm.gifts = [];
+          vm.giftsCache = 'LOADING';
+          vm.giftsBackend = 'checking...';
+
+          vm.pollOptions = [
+            { id: 'miya_kebab', name: 'Miya Kebab', icon: '🍢', barColor: 'from-amber-400 to-orange-500' },
+            { id: 'facing_east', name: 'Facing East', icon: '🍜', barColor: 'from-cyan-400 to-purple-500' }
+          ];
+          vm.pollVotes = { miya_kebab: 0, facing_east: 0 };
+          vm.pollTotal = 0;
+          vm.pollCache = 'LOADING';
+
+          vm.stats = { hypeCount: 17 };
+          vm.rawJson = '';
+
+          function readLocal(key, fallback) {
+            try {
+              var raw = localStorage.getItem(key);
+              return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+              return fallback;
+            }
+          }
+
+          function updateRawJson() {
+            vm.rawJson = JSON.stringify({
+              'avin:birthday:gifts': vm.gifts,
+              'avin:birthday:poll': vm.pollVotes,
+              'avin:birthday:stats': vm.stats
+            }, null, 2);
+          }
+
+          vm.pollPercent = function (id) {
+            if (!vm.pollTotal) return 0;
+            return Math.round(((vm.pollVotes[id] || 0) / vm.pollTotal) * 100);
+          };
+
+          vm.copyJson = function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(vm.rawJson).then(function () {
+                $timeout(function () {
+                  vm.copied = true;
+                  $timeout(function () { vm.copied = false; }, 1800);
+                });
+              });
+            }
+          };
+
+          vm.refreshAll = function () {
+            vm.loading = true;
+            var pending = 3;
+            function done() {
+              pending--;
+              if (pending <= 0) {
+                vm.loading = false;
+                vm.lastUpdated = new Date();
+                updateRawJson();
+              }
+            }
+
+            $http.get('/api/gifts', { timeout: 4500 }).then(function (res) {
+              vm.gifts = (res.data && res.data.gifts) || [];
+              vm.giftsCache = res.headers('X-Cache') || (res.data && res.data.cache) || 'API';
+              vm.giftsBackend = (res.data && res.data.backend) || 'redis';
+            }).catch(function () {
+              vm.gifts = readLocal('avin_birthday_gifts_v1', []);
+              vm.giftsCache = 'LOCAL';
+              vm.giftsBackend = 'localStorage';
+            }).finally(done);
+
+            $http.get('/api/poll', { timeout: 4500 }).then(function (res) {
+              vm.pollVotes = (res.data && res.data.votes) || { miya_kebab: 0, facing_east: 0 };
+              vm.pollTotal = (res.data && typeof res.data.total === 'number') ? res.data.total : 0;
+              vm.pollCache = res.headers('X-Cache') || (res.data && res.data.cache) || 'API';
+            }).catch(function () {
+              vm.pollVotes = readLocal('avin_birthday_poll_v1', { miya_kebab: 0, facing_east: 0 });
+              vm.pollTotal = (vm.pollVotes.miya_kebab || 0) + (vm.pollVotes.facing_east || 0);
+              vm.pollCache = 'LOCAL';
+            }).finally(done);
+
+            $http.get('/api/stats', { timeout: 4500 }).then(function (res) {
+              vm.stats = res.data || { hypeCount: 17 };
+            }).catch(function () {
+              vm.stats = readLocal('avin_birthday_stats_v1', { hypeCount: 17 });
+            }).finally(done);
+          };
+
+          vm.refreshAll();
+        }]);
+    })();
+  </script>
+</body>
+</html>
