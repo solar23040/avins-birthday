@@ -223,6 +223,54 @@
           writeLocal(STATS_KEY, st);
           return $q.resolve(st);
         });
+      },
+
+      getPoll: function () {
+        return $http.get('/api/poll', { timeout: 4500 }).then(function (res) {
+          var cacheHeader = res.headers('X-Cache') || (res.data && res.data.cache) || 'API';
+          return {
+            votes: (res.data && res.data.votes) || { miya_kebab: 0, facing_east: 0 },
+            total: (res.data && typeof res.data.total === 'number') ? res.data.total : 0,
+            cacheStatus: cacheHeader,
+            backend: (res.data && res.data.backend) || 'redis',
+            userVote: readLocal('avin_birthday_poll_choice_v1', null)
+          };
+        }).catch(function () {
+          var votes = readLocal('avin_birthday_poll_v1', { miya_kebab: 0, facing_east: 0 });
+          var total = (votes.miya_kebab || 0) + (votes.facing_east || 0);
+          return $q.resolve({
+            votes: votes,
+            total: total,
+            cacheStatus: 'LOCAL',
+            backend: 'localStorage',
+            userVote: readLocal('avin_birthday_poll_choice_v1', null)
+          });
+        });
+      },
+
+      votePoll: function (option) {
+        return $http.post('/api/poll', { option: option }, { timeout: 4500 }).then(function (res) {
+          writeLocal('avin_birthday_poll_choice_v1', option);
+          return {
+            votes: (res.data && res.data.votes) || { miya_kebab: 0, facing_east: 0 },
+            total: (res.data && typeof res.data.total === 'number') ? res.data.total : 0,
+            cacheStatus: (res.data && res.data.cache) || 'UPDATED',
+            backend: (res.data && res.data.backend) || 'redis',
+            userVote: option
+          };
+        }).catch(function () {
+          var votes = readLocal('avin_birthday_poll_v1', { miya_kebab: 0, facing_east: 0 });
+          votes[option] = (votes[option] || 0) + 1;
+          writeLocal('avin_birthday_poll_v1', votes);
+          writeLocal('avin_birthday_poll_choice_v1', option);
+          return $q.resolve({
+            votes: votes,
+            total: (votes.miya_kebab || 0) + (votes.facing_east || 0),
+            cacheStatus: 'LOCAL',
+            backend: 'localStorage',
+            userVote: option
+          });
+        });
       }
     };
   }]);
@@ -550,6 +598,76 @@
         $window.removeEventListener('keydown', handleKeyDown);
       });
 
+      /* Restaurant Poll: Miya Kebab vs Facing East */
+      vm.pollOptions = [
+        {
+          id: 'miya_kebab',
+          name: 'Miya Kebab',
+          icon: '🍢',
+          tagline: 'Smoky kebabs, rolls & classic feast vibes',
+          barColor: 'from-amber-400 to-orange-500'
+        },
+        {
+          id: 'facing_east',
+          name: 'Facing East',
+          icon: '🍜',
+          tagline: 'Pan-Asian plates, noodles & chill birthday dinner',
+          barColor: 'from-cyan-400 to-purple-500'
+        }
+      ];
+      vm.pollVotes = { miya_kebab: 0, facing_east: 0 };
+      vm.pollTotal = 0;
+      vm.pollCache = 'LOADING';
+      vm.pollBackend = 'checking...';
+      vm.userVote = null;
+      vm.voting = false;
+
+      vm.pollPercent = function (id) {
+        if (!vm.pollTotal) return 0;
+        return Math.round(((vm.pollVotes[id] || 0) / vm.pollTotal) * 100);
+      };
+
+      vm.pollIsLeading = function (id) {
+        if (!vm.pollTotal) return false;
+        var other = id === 'miya_kebab' ? 'facing_east' : 'miya_kebab';
+        return (vm.pollVotes[id] || 0) > (vm.pollVotes[other] || 0);
+      };
+
+      vm.voteRestaurant = function (option) {
+        if (vm.voting) return;
+        if (vm.userVote) {
+          showToast('You already voted for ' + (vm.userVote === 'miya_kebab' ? 'Miya Kebab' : 'Facing East') + '!');
+          return;
+        }
+        vm.voting = true;
+        SoundService.playPop();
+
+        GiftService.votePoll(option.id).then(function (res) {
+          vm.pollVotes = res.votes;
+          vm.pollTotal = res.total;
+          vm.pollCache = res.cacheStatus;
+          vm.pollBackend = res.backend;
+          vm.userVote = res.userVote;
+          vm.voting = false;
+          SoundService.playSuccess();
+          if (window.AvinFX) {
+            window.AvinFX.launchConfetti({ count: 70, colors: ['#facc15', '#f97316', '#22d3ee', '#a855f7'] });
+          }
+          showToast('🍽️ Vote locked in for ' + option.name + '!');
+        });
+      };
+
+      vm.refreshPoll = function () {
+        GiftService.getPoll().then(function (res) {
+          vm.pollVotes = res.votes;
+          vm.pollTotal = res.total;
+          vm.pollCache = res.cacheStatus;
+          vm.pollBackend = res.backend;
+          vm.userVote = res.userVote;
+          showToast('Poll refreshed (' + res.cacheStatus + ')');
+        });
+      };
+
       /* Initial Load */
       GiftService.getGifts().then(function (res) {
         vm.gifts = res.gifts;
@@ -562,6 +680,14 @@
         if (data && typeof data.hypeCount === 'number') {
           vm.hypeCount = data.hypeCount;
         }
+      });
+
+      GiftService.getPoll().then(function (res) {
+        vm.pollVotes = res.votes;
+        vm.pollTotal = res.total;
+        vm.pollCache = res.cacheStatus;
+        vm.pollBackend = res.backend;
+        vm.userVote = res.userVote;
       });
 
       /* Welcome confetti burst after load */
