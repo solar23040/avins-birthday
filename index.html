@@ -460,7 +460,7 @@
           Where should we <span class="accent-gradient-text">eat</span>?
         </h2>
         <p class="text-slate-300 text-sm sm:text-base">
-          Vote for Avin's 17th birthday dinner spot! Votes are saved and cached live with Redis.
+          Vote for Avin's 17th birthday dinner spot! Multiple votes allowed — tap as many times as you want.
         </p>
       </div>
 
@@ -472,7 +472,7 @@
           ng-disabled="vm.voting"
           scroll-reveal
           tilt-card
-          ng-class="{ 'border-cyan-400/70 ring-2 ring-cyan-400/30': vm.userVote === opt.id }"
+          ng-class="{ 'border-cyan-400/70 ring-2 ring-cyan-400/30': (vm.myVotes[opt.id] || 0) > 0 }"
           class="text-left glass-card rounded-3xl p-7 sm:p-8 relative overflow-hidden group">
           <div class="flex items-start justify-between gap-4 mb-5">
             <div class="flex items-center gap-3">
@@ -503,9 +503,10 @@
           </div>
 
           <div class="flex items-center justify-between text-xs font-semibold">
-            <span ng-if="vm.userVote === opt.id" class="text-emerald-300">✓ Your vote is locked in!</span>
-            <span ng-if="vm.userVote && vm.userVote !== opt.id" class="text-slate-500">Vote submitted</span>
-            <span ng-if="!vm.userVote" class="text-cyan-300 group-hover:translate-x-1 transition-transform">Tap to vote &rarr;</span>
+            <span ng-if="(vm.myVotes[opt.id] || 0) > 0" class="text-emerald-300">
+              ✓ You voted {{vm.myVotes[opt.id]}} time{{vm.myVotes[opt.id] === 1 ? '' : 's'}} &bull; Tap to +1
+            </span>
+            <span ng-if="!(vm.myVotes[opt.id] || 0)" class="text-cyan-300 group-hover:translate-x-1 transition-transform">Tap to vote &rarr;</span>
           </div>
         </button>
       </div>
