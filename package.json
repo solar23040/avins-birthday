@@ -1,0 +1,21 @@
+{
+  "name": "avins-birthday",
+  "version": "1.0.0",
+  "description": "Happy 17th Birthday website for Aven — built with AngularJS, Tailwind CSS, smooth animations, gaming Easter eggs, and Vercel Redis caching.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "start": "npx --yes serve ."
+  },
+  "dependencies": {
+    "redis": "^4.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/solar23040/avins-birthday.git"
+  },
+  "license": "MIT"
+}

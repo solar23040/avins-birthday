@@ -1,0 +1,444 @@
+/* ==========================================================================
+   Aven's 17th Birthday — Custom Animations, Glassmorphism & Easter Egg FX
+   ========================================================================== */
+
+:root {
+  --bg-deep: #060814;
+  --accent-cyan: #22d3ee;
+  --accent-purple: #a855f7;
+  --accent-pink: #ec4899;
+  --accent-gold: #facc15;
+  --accent-emerald: #10b981;
+  --accent-val: #ff4655;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-deep);
+  color: #f8fafc;
+}
+
+body {
+  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.16) 0%, transparent 42%),
+              radial-gradient(circle at 85% 25%, rgba(34, 211, 238, 0.14) 0%, transparent 40%),
+              radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.12) 0%, transparent 45%),
+              #060814;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Secret God Mode Theme (Konami Code) */
+body.god-mode {
+  background: radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.22) 0%, transparent 45%),
+              radial-gradient(circle at 80% 30%, rgba(249, 115, 22, 0.18) 0%, transparent 45%),
+              radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.22) 0%, transparent 50%),
+              #090710;
+}
+
+body.god-mode .accent-gradient-text {
+  background: linear-gradient(120deg, #fef08a, #facc15, #f97316, #facc15, #fef08a);
+  background-size: 260% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Animated mesh blobs in background */
+.bg-orb {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+  will-change: transform;
+  animation: orbDrift 18s ease-in-out infinite alternate;
+}
+
+.bg-orb-1 {
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  left: -100px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.55), transparent 70%);
+}
+
+.bg-orb-2 {
+  width: 480px;
+  height: 480px;
+  top: 28%;
+  right: -140px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.45), transparent 70%);
+  animation-duration: 22s;
+  animation-delay: -6s;
+}
+
+.bg-orb-3 {
+  width: 380px;
+  height: 380px;
+  bottom: -100px;
+  left: 30%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.42), transparent 70%);
+  animation-duration: 20s;
+  animation-delay: -3s;
+}
+
+@keyframes orbDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(40px, -30px, 0) scale(1.08); }
+  100% { transform: translate3d(-30px, 45px, 0) scale(0.95); }
+}
+
+/* Subtle dot grid */
+.dot-grid {
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Canvas layers */
+#particle-canvas,
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#particle-canvas { z-index: 1; }
+#confetti-canvas { z-index: 70; }
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.45s var(--ease-spring), border-color 0.35s ease, box-shadow 0.45s var(--ease-spring);
+}
+
+.glass-card:hover {
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 28px 60px -18px rgba(168, 85, 247, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-nav {
+  background: rgba(6, 8, 20, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Shimmering gradient text */
+.accent-gradient-text {
+  background: linear-gradient(110deg, #22d3ee, #a855f7, #ec4899, #facc15, #22d3ee);
+  background-size: 260% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientFlow 7s linear infinite;
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% center; }
+  100% { background-position: 260% center; }
+}
+
+/* Hero Level 17 Floating Badge */
+.float-slow {
+  animation: floatSlow 5.2s ease-in-out infinite;
+}
+
+.float-delay {
+  animation: floatSlow 6s ease-in-out -2s infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(1.5deg); }
+}
+
+/* Pulsing neon ring */
+.pulse-ring {
+  position: relative;
+}
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #22d3ee, #a855f7, #ec4899);
+  opacity: 0.45;
+  filter: blur(10px);
+  z-index: -1;
+  animation: ringPulse 3.5s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.98); }
+  50% { opacity: 0.72; transform: scale(1.03); }
+}
+
+/* Smooth Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.98);
+  transition: opacity 0.85s var(--ease-spring), transform 0.85s var(--ease-spring);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* Hero staggered entry */
+.hero-in {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  animation: heroRise 0.9s var(--ease-spring) forwards;
+}
+.hero-in-1 { animation-delay: 0.08s; }
+.hero-in-2 { animation-delay: 0.22s; }
+.hero-in-3 { animation-delay: 0.36s; }
+.hero-in-4 { animation-delay: 0.5s; }
+.hero-in-5 { animation-delay: 0.64s; }
+
+@keyframes heroRise {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 3D Interactive Tilt Card */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out, box-shadow 0.35s ease, border-color 0.35s ease;
+  will-change: transform;
+}
+
+/* Shimmering Button */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--ease-bounce), box-shadow 0.3s ease;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s var(--ease-spring);
+}
+
+.btn-shimmer:hover::after {
+  left: 160%;
+}
+
+.btn-shimmer:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-shimmer:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Animated Progress Bar */
+.progress-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: translateX(-100%);
+  animation: progressSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes progressSweep {
+  100% { transform: translateX(100%); }
+}
+
+/* Gift Card Selection Glow */
+.gift-option {
+  transition: transform 0.35s var(--ease-bounce), border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.3s ease;
+}
+
+.gift-option:hover {
+  transform: translateY(-4px);
+}
+
+.gift-option.selected {
+  border-color: rgba(34, 211, 238, 0.85);
+  background: rgba(34, 211, 238, 0.14);
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.24);
+  transform: translateY(-4px) scale(1.02);
+}
+
+/* Wish list item smooth enter */
+.wish-item {
+  animation: wishPop 0.55s var(--ease-bounce) both;
+}
+
+@keyframes wishPop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Typewriter Cursor */
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ==========================================================================
+   Easter Egg Overlays: Valorant / Fortnite / Minecraft / Engineer Mode
+   ========================================================================== */
+
+.egg-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  pointer-events: none;
+  padding: 1.5rem;
+}
+
+.egg-overlay.interactive {
+  pointer-events: auto;
+  background: rgba(2, 6, 23, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fadeIn 0.28s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Valorant ACE / Spike Banner */
+.valorant-banner {
+  background: linear-gradient(90deg, rgba(15, 25, 35, 0.96), rgba(255, 70, 85, 0.92), rgba(15, 25, 35, 0.96));
+  border-top: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  clip-path: polygon(4% 0%, 100% 0%, 96% 100%, 0% 100%);
+  box-shadow: 0 0 60px rgba(255, 70, 85, 0.65);
+  animation: valSlash 0.55s var(--ease-spring) both;
+}
+
+@keyframes valSlash {
+  0% { opacity: 0; transform: scaleX(0.2) skewX(-16deg); letter-spacing: 0.6em; }
+  100% { opacity: 1; transform: scaleX(1) skewX(-6deg); letter-spacing: 0.14em; }
+}
+
+/* Fortnite Victory Royale Banner */
+.fortnite-banner {
+  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 48%, #facc15 100%);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 70px rgba(250, 204, 21, 0.6);
+  animation: victoryDrop 0.65s var(--ease-bounce) both;
+}
+
+@keyframes victoryDrop {
+  0% { opacity: 0; transform: translateY(-80px) scale(0.75) rotate(-3deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(-1deg); }
+}
+
+/* Minecraft Achievement Toast */
+.mc-toast {
+  position: fixed;
+  top: 22px;
+  right: 22px;
+  z-index: 90;
+  background: #212121;
+  border: 3px solid #555555;
+  box-shadow: inset 0 0 0 2px #141414, 0 12px 30px rgba(0, 0, 0, 0.65);
+  font-family: 'Press Start 2P', monospace;
+  animation: mcSlide 0.5s var(--ease-bounce) both;
+}
+
+@keyframes mcSlide {
+  0% { opacity: 0; transform: translateX(120%); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* General Toast Notification */
+.toast-pop {
+  animation: toastRise 0.45s var(--ease-bounce) both;
+}
+
+@keyframes toastRise {
+  0% { opacity: 0; transform: translate(-50%, 24px) scale(0.92); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .bg-orb,
+  .float-slow,
+  .float-delay,
+  .accent-gradient-text,
+  .progress-glow::after,
+  .pulse-ring::before {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #060814;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a855f7, #22d3ee);
+  border-radius: 9999px;
+}
+
+/* AngularJS cloak */
+[ng\:cloak], [ng-cloak], [data-ng-cloak], [x-ng-cloak], .ng-cloak, .x-ng-cloak {
+  display: none !important;
+}
