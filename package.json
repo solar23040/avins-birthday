@@ -1,7 +1,7 @@
 {
   "name": "avins-birthday",
   "version": "1.0.0",
-  "description": "Happy 17th Birthday website for Aven — built with AngularJS, Tailwind CSS, smooth animations, gaming Easter eggs, and Vercel Redis caching.",
+  "description": "Happy 17th Birthday website for Avin — built with AngularJS, Tailwind CSS, smooth animations, gaming Easter eggs, and Vercel Redis caching.",
   "main": "index.html",
   "scripts": {
     "dev": "python3 -m http.server 8000",

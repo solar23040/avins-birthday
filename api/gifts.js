@@ -1,7 +1,7 @@
 const { cacheGet, cacheSet, cacheDel } = require('./_redis');
 
-const GIFTS_KEY = 'aven:birthday:gifts';
-const GIFTS_CACHE_KEY = 'aven:birthday:gifts:cache';
+const GIFTS_KEY = 'avin:birthday:gifts';
+const GIFTS_CACHE_KEY = 'avin:birthday:gifts:cache';
 const CACHE_TTL_SECONDS = 60;
 
 const DEFAULT_GIFTS = [

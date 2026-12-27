@@ -1,6 +1,6 @@
 const { cacheGet, cacheSet } = require('./_redis');
 
-const STATS_KEY = 'aven:birthday:stats';
+const STATS_KEY = 'avin:birthday:stats';
 const DEFAULT_STATS = { hypeCount: 17, eggsFound: 0 };
 
 module.exports = async function handler(req, res) {

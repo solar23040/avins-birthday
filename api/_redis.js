@@ -6,8 +6,8 @@
  *  3) Graceful in-memory fallback when no Redis env vars are configured yet
  */
 
-const memoryStore = globalThis.__avenMemoryStore || new Map();
-globalThis.__avenMemoryStore = memoryStore;
+const memoryStore = globalThis.__avinMemoryStore || new Map();
+globalThis.__avinMemoryStore = memoryStore;
 
 let redisClientPromise = null;
 

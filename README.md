@@ -1,6 +1,6 @@
-# Aven's 17th Birthday Website 🎉
+# Avin's 17th Birthday Website 🎉
 
-A smooth, animated **Happy 17th Birthday** website built for **Aven** using **AngularJS 1.8.3**, **Tailwind CSS**, custom spring animations, canvas confetti/particles, gaming Easter eggs (**Valorant**, **Fortnite**, **Minecraft**), and a **Redis-cached Gift Wishlist** powered by Vercel Serverless Functions.
+A smooth, animated **Happy 17th Birthday** website built for **Avin** using **AngularJS 1.8.3**, **Tailwind CSS**, custom spring animations, canvas confetti/particles, gaming Easter eggs (**Valorant**, **Fortnite**, **Minecraft**), and a **Redis-cached Gift Wishlist** powered by Vercel Serverless Functions.
 
 ## Features
 - **Level 17 Birthday Hero** with animated typewriter subtitle, glowing glassmorphism UI, floating orbs, and ambient particle canvas
@@ -12,7 +12,7 @@ A smooth, animated **Happy 17th Birthday** website built for **Aven** using **An
   - **Fortnite:** Click the card or type `fortnite` or `gg`
   - **Minecraft:** Click the card or type `minecraft` or `creeper`
   - **Engineer Buff:** Tap the **Level 17 Unlocked** badge 5 times
-  - **Secret Terminal:** Click `secret.terminal()` or type `aven`
+  - **Secret Terminal:** Click `secret.terminal()` or type `avin`
   - **Konami Code:** `↑ ↑ ↓ ↓ ← → ← → B A` (or click the secret pill)
 
 ## Deploying on Vercel with Redis (Recommended)

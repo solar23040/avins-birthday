@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Aven's 17th Birthday — AngularJS 1.x Application
+   Avin's 17th Birthday — AngularJS 1.x Application
    Features: Smooth animations, Redis-cached Gift Wishlist, Gaming Easter Eggs
    ========================================================================== */
 (function () {
   'use strict';
 
-  var app = angular.module('avenBirthdayApp', []);
+  var app = angular.module('avinBirthdayApp', []);
 
   /* Scroll Reveal Directive using IntersectionObserver */
   app.directive('scrollReveal', function () {
@@ -122,8 +122,8 @@
 
   /* Gift & Stats Service — Vercel Redis API with seamless localStorage fallback */
   app.factory('GiftService', ['$http', '$q', function ($http, $q) {
-    var STORAGE_KEY = 'aven_birthday_gifts_v1';
-    var STATS_KEY = 'aven_birthday_stats_v1';
+    var STORAGE_KEY = 'avin_birthday_gifts_v1';
+    var STATS_KEY = 'avin_birthday_stats_v1';
 
     var defaultGifts = [
       {
@@ -233,14 +233,14 @@
     function ($scope, $timeout, $window, GiftService, SoundService) {
       var vm = this;
 
-      vm.name = 'Aven';
+      vm.name = 'Avin';
       vm.age = 17;
       vm.muted = SoundService.isMuted();
       vm.godMode = false;
 
       /* Typewriter Hero Subtitle */
       var phrases = [
-        'Level 17 Unlocked — Happy Birthday, Aven!',
+        'Level 17 Unlocked — Happy Birthday, Avin!',
         'Next Drop: Fortnite Victory Royale',
         'Future Engineer Loading... Good Luck on the Exam!',
         'Valorant • Fortnite • Minecraft Legend'
@@ -353,16 +353,16 @@
       /* Celebrate Button */
       vm.celebrate = function () {
         SoundService.playSuccess();
-        if (window.AvenFX) {
-          window.AvenFX.burstSides();
-          window.AvenFX.launchConfetti({ count: 90 });
+        if (window.AvinFX) {
+          window.AvinFX.burstSides();
+          window.AvinFX.launchConfetti({ count: 90 });
         }
         GiftService.bumpHype().then(function (data) {
           if (data && typeof data.hypeCount === 'number') {
             vm.hypeCount = data.hypeCount;
           }
         });
-        showToast('🎉 +1 Birthday Hype for Aven!');
+        showToast('🎉 +1 Birthday Hype for Avin!');
       };
 
       /* Gift Selection & Submit */
@@ -395,8 +395,8 @@
           vm.submittingGift = false;
           vm.giftFeedback = 'Wish locked in! ' + (res.backend === 'redis' ? 'Cached with Redis.' : 'Saved locally (ready for Redis on Vercel).');
           SoundService.playSuccess();
-          if (window.AvenFX) {
-            window.AvenFX.launchConfetti({ count: 80, colors: ['#22d3ee', '#a855f7', '#facc15', '#ffffff'] });
+          if (window.AvinFX) {
+            window.AvinFX.launchConfetti({ count: 80, colors: ['#22d3ee', '#a855f7', '#facc15', '#ffffff'] });
           }
           $timeout(function () { vm.giftFeedback = ''; }, 4500);
         });
@@ -418,8 +418,8 @@
         markEgg('valorant', 'Valorant ACE');
         SoundService.playValorantAce();
         showBanner('valorant', 3200);
-        if (window.AvenFX) {
-          window.AvenFX.launchConfetti({ count: 95, colors: ['#ff4655', '#ece8e1', '#111827', '#22d3ee'] });
+        if (window.AvinFX) {
+          window.AvinFX.launchConfetti({ count: 95, colors: ['#ff4655', '#ece8e1', '#111827', '#22d3ee'] });
         }
       };
 
@@ -427,8 +427,8 @@
         markEgg('fortnite', 'Fortnite Victory Royale');
         SoundService.playFortniteVictory();
         showBanner('fortnite', 3600);
-        if (window.AvenFX) {
-          window.AvenFX.burstSides(['#facc15', '#38bdf8', '#2563eb', '#ffffff']);
+        if (window.AvinFX) {
+          window.AvinFX.burstSides(['#facc15', '#38bdf8', '#2563eb', '#ffffff']);
         }
       };
 
@@ -440,8 +440,8 @@
           title: 'Advancement Made!',
           desc: 'Level 17 Unlocked! Diamond Engineer'
         };
-        if (window.AvenFX) {
-          window.AvenFX.launchConfetti({
+        if (window.AvinFX) {
+          window.AvinFX.launchConfetti({
             count: 75,
             pixel: true,
             colors: ['#22c55e', '#38bdf8', '#facc15', '#84cc16', '#78350f']
@@ -454,16 +454,16 @@
       vm.tapLevelBadge = function () {
         vm.badgeTaps++;
         SoundService.playPop();
-        if (window.AvenFX) {
-          window.AvenFX.launchConfetti({ count: 22 });
+        if (window.AvinFX) {
+          window.AvinFX.launchConfetti({ count: 22 });
         }
         if (vm.badgeTaps >= 5) {
           vm.badgeTaps = 0;
           markEgg('engineer', 'Engineer Exam Buff');
           SoundService.playSuccess();
           showBanner('engineer', 4000);
-          if (window.AvenFX) {
-            window.AvenFX.burstSides(['#22d3ee', '#a855f7', '#10b981', '#facc15']);
+          if (window.AvinFX) {
+            window.AvinFX.burstSides(['#22d3ee', '#a855f7', '#10b981', '#facc15']);
           }
         } else {
           var left = 5 - vm.badgeTaps;
@@ -477,19 +477,19 @@
         document.body.classList.add('god-mode');
         SoundService.playFortniteVictory();
         showBanner('godmode', 4200);
-        if (window.AvenFX) {
-          window.AvenFX.burstSides(['#facc15', '#f97316', '#fef08a', '#ffffff']);
-          window.AvenFX.launchConfetti({ count: 160, colors: ['#facc15', '#f97316', '#a855f7', '#ffffff'] });
+        if (window.AvinFX) {
+          window.AvinFX.burstSides(['#facc15', '#f97316', '#fef08a', '#ffffff']);
+          window.AvinFX.launchConfetti({ count: 160, colors: ['#facc15', '#f97316', '#a855f7', '#ffffff'] });
         }
       };
 
       vm.openTerminal = function () {
-        markEgg('terminal', 'Aven Secret Terminal');
+        markEgg('terminal', 'Avin Secret Terminal');
         SoundService.playPop();
         vm.showTerminal = true;
         vm.terminalLines = [
-          '> Initializing Aven_Birthday_OS v17.0...',
-          '> User: Aven | Age: 17 | Status: LEGEND',
+          '> Initializing Avin_Birthday_OS v17.0...',
+          '> User: Avin | Age: 17 | Status: LEGEND',
           '> Next Drop: Fortnite — Victory Royale Queued',
           '> Games Loaded: [Valorant, Fortnite, Minecraft]',
           '> Exam Prep: Future Engineer Mode [ON]',
@@ -537,7 +537,7 @@
             } else if (typedBuffer.endsWith('minecraft') || typedBuffer.endsWith('creeper')) {
               vm.triggerMinecraft();
               typedBuffer = '';
-            } else if (typedBuffer.endsWith('aven') || typedBuffer.endsWith('avin')) {
+            } else if (typedBuffer.endsWith('avin')) {
               vm.openTerminal();
               typedBuffer = '';
             }
@@ -566,8 +566,8 @@
 
       /* Welcome confetti burst after load */
       $timeout(function () {
-        if (window.AvenFX) {
-          window.AvenFX.burstSides();
+        if (window.AvinFX) {
+          window.AvinFX.burstSides();
         }
       }, 650);
     }

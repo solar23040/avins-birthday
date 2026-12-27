@@ -155,7 +155,7 @@
     }
   }
 
-  window.AvenFX = {
+  window.AvinFX = {
     initParticles: initParticles,
     launchConfetti: launchConfetti,
     burstSides: function (colors) {
